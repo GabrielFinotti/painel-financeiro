@@ -1,0 +1,80 @@
+/**
+ * Model (MVVM): tipos e entidades do domínio financeiro no cliente.
+ * Espelham o contrato JSON da API; valores monetários em centavos.
+ */
+
+export type EntryKind = "income" | "expense";
+
+export interface ChartSlice {
+  name: string;
+  value: number;
+  color: string;
+}
+
+export interface DailyGoal {
+  missingCents: number;
+  workableDays: number;
+  goalPerDayCents: number;
+}
+
+export interface UpcomingItem {
+  id: string;
+  description: string;
+  amountCents: number;
+  dueDay: number | null;
+  category: string;
+  commitmentId?: number;
+  entryId?: number;
+}
+
+export interface Expense {
+  id: number;
+  description: string;
+  amountCents: number;
+  status: "pending" | "paid";
+  category: string;
+  dueDay: number | null;
+}
+
+export interface InstallmentPlan {
+  id: number;
+  description: string;
+  totalInstallments: number;
+  installmentCents: number;
+  current: number | null;
+  paidBeforeCents: number;
+  remainingAfterCents: number;
+}
+
+export interface SpecialDebt {
+  id: number;
+  description: string;
+  totalCents: number;
+  paidCents: number;
+  remainingCents: number;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  color: string;
+}
+
+export interface Dashboard {
+  month: string;
+  isCurrent: boolean;
+  readOnly: boolean;
+  balanceCents: number;
+  pendingCents: number;
+  estimatedClosingCents: number;
+  goal: DailyGoal;
+  dayOffs: string[];
+  upcoming: UpcomingItem[];
+  expenses: Expense[];
+  balanceChart: ChartSlice[];
+  plannedByCategory: ChartSlice[];
+  realizedByCategory: ChartSlice[];
+  installmentPlans: InstallmentPlan[];
+  specialDebts: SpecialDebt[];
+  categories: Category[];
+}
