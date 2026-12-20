@@ -22,11 +22,12 @@ const byName = (name: string) =>
 
 await db
   .insert(balanceAnchors)
-  .values({ month, balanceCents: 50_000 })
-  .onConflictDoUpdate({
-    target: balanceAnchors.month,
-    set: { balanceCents: 50_000 },
-  });
+  .values({
+    month,
+    balanceCents: 50_000,
+    anchoredOn: now.toISOString().slice(0, 10),
+  })
+  .onConflictDoNothing();
 
 await db.insert(commitments).values([
   {
