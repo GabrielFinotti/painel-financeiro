@@ -5,6 +5,7 @@
 import { z } from "zod";
 
 export const monthSchema = z.string().regex(/^\d{4}-\d{2}$/);
+export const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const entryInputSchema = z.object({
   kind: z.enum(["income", "expense"]),
@@ -17,6 +18,10 @@ export const entryInputSchema = z.object({
   commitmentId: z.number().int().optional(),
   status: z.enum(["pending", "paid"]).default("paid"),
   paymentKey: z.string().min(1).optional(),
+  occurredOn: dateSchema.optional(),
+  origin: z.string().min(1).optional(),
+  /** Reserva separada da entrada. Só para entradas; fora de saldo/totais. */
+  reserveCents: z.number().int().nonnegative().default(0),
 });
 
 export const commitmentInputSchema = z.object({
@@ -36,6 +41,8 @@ export const dayOffInputSchema = z.object({
 export const balanceInputSchema = z.object({
   month: monthSchema,
   balanceCents: z.number().int(),
+  /** Data da âncora; omitida, vale hoje. Futura/anterior é recusada. */
+  anchoredOn: dateSchema.optional(),
 });
 
 export const reconciliationInputSchema = z.object({
@@ -45,6 +52,8 @@ export const reconciliationInputSchema = z.object({
       description: z.string().min(1),
       amountCents: z.number().int(),
       month: monthSchema,
+      occurredOn: dateSchema.optional(),
+      origin: z.string().min(1).optional(),
     }),
   ),
 });
