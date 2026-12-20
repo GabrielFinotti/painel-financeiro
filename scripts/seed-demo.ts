@@ -2,14 +2,14 @@
  * Seed de demonstração com dados claramente fictícios.
  * Rode apenas em um banco de teste: bun run db:seed
  */
-import { db, migrate } from "../src/db";
+import { db, migrate } from "../src/server/models/database";
 import {
   balanceAnchors,
   categories,
   commitments,
   entries,
-} from "../src/db/schema";
-import { addMonths } from "../src/domain/finance";
+} from "../src/server/models/schema";
+import { addMonths } from "../src/server/models/finance";
 
 migrate();
 
