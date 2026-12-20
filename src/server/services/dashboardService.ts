@@ -8,108 +8,17 @@ import {
   chainMonths,
   dailyGoal,
   installmentOccurrence,
-  monthDiff,
   remainingDaysInMonth,
   specialDebtRemaining,
 } from "../models/finance";
+import { checkClosingInvariants } from "../models/reconciliation";
 import {
-  listBalanceAnchorsByMonth,
-  listCategories,
-  listCommitments,
-  listDayOffs,
-  listEntriesByMonth,
   listPaidEntriesByCommitment,
-  listSubcategories,
-  type Commitment,
   type Entry,
 } from "../models/financeRepository";
 import { currentMonth } from "../utils/month";
-
-/** Ocorrência planejada de um compromisso em um mês. */
-function commitmentOccurrence(commitment: Commitment, month: string) {
-  if (!commitment.active) return null;
-  if (commitment.kind === "recurring") {
-    if (monthDiff(commitment.startMonth, month) < 0) return null;
-    return { amountCents: commitment.amountCents, label: commitment.description };
-  }
-  if (commitment.kind === "installment" && commitment.totalInstallments) {
-    const occurrence = installmentOccurrence(
-      {
-        totalInstallments: commitment.totalInstallments,
-        installmentCents: commitment.amountCents,
-        startMonth: commitment.startMonth,
-      },
-      month,
-    );
-    if (!occurrence) return null;
-    return {
-      amountCents: occurrence.amountCents,
-      label: `${commitment.description} (${occurrence.number}/${commitment.totalInstallments})`,
-      installment: occurrence,
-    };
-  }
-  return null; // special: sem valor mensal fixo, entra só quando pago/planejado
-}
-
-async function monthData(month: string) {
-  const [allCommitments, monthEntries, allCategories, allSubcategories, offs, anchor] =
-    await Promise.all([
-      listCommitments(),
-      listEntriesByMonth(month),
-      listCategories(),
-      listSubcategories(),
-      listDayOffs(),
-      listBalanceAnchorsByMonth(month),
-    ]);
-
-  const paidCommitmentIds = new Set(
-    monthEntries
-      .filter((e) => e.commitmentId && e.status === "paid")
-      .map((e) => e.commitmentId as number),
-  );
-
-  const plannedFromCommitments = allCommitments
-    .map((commitment) => {
-      const occurrence = commitmentOccurrence(commitment, month);
-      if (!occurrence || paidCommitmentIds.has(commitment.id)) return null;
-      return {
-        id: `commitment-${commitment.id}`,
-        description: occurrence.label,
-        amountCents: occurrence.amountCents,
-        dueDay: commitment.dueDay,
-        categoryId: commitment.categoryId,
-        commitmentId: commitment.id,
-        installment: "installment" in occurrence ? occurrence.installment : undefined,
-      };
-    })
-    .filter(Boolean);
-
-  const pendingEntries = monthEntries.filter(
-    (e) => e.kind === "expense" && e.status === "pending",
-  );
-  const paidExpenses = monthEntries.filter(
-    (e) => e.kind === "expense" && e.status === "paid",
-  );
-  const income = monthEntries.filter((e) => e.kind === "income");
-
-  const pendingCents =
-    plannedFromCommitments.reduce((sum, item) => sum + (item?.amountCents ?? 0), 0) +
-    pendingEntries.reduce((sum, e) => sum + e.amountCents, 0);
-
-  return {
-    allCommitments,
-    monthEntries,
-    allCategories,
-    allSubcategories,
-    offs,
-    anchor: anchor[0],
-    plannedFromCommitments,
-    pendingEntries,
-    paidExpenses,
-    income,
-    pendingCents,
-  };
-}
+import { totalsByCategory } from "./categoryTotals";
+import { monthData } from "./monthData";
 
 export async function getDashboard(month: string) {
   const now = new Date();
@@ -149,33 +58,28 @@ export async function getDashboard(month: string) {
   const categoryColor = (id: number | null) =>
     data.allCategories.find((c) => c.id === id)?.color ?? "#9A9A9A";
 
-  const plannedByCategory = new Map<string, { name: string; value: number; color: string }>();
-  const addPlanned = (categoryId: number | null, amount: number) => {
-    const name = categoryName(categoryId);
-    const current = plannedByCategory.get(name) ?? {
-      name,
-      value: 0,
-      color: categoryColor(categoryId),
-    };
-    current.value += amount;
-    plannedByCategory.set(name, current);
-  };
-  data.plannedFromCommitments.forEach((item) =>
-    addPlanned(item?.categoryId ?? null, item?.amountCents ?? 0),
+  const plannedByCategory = totalsByCategory(
+    [
+      ...data.plannedFromCommitments.map((item) => ({
+        categoryId: item?.categoryId ?? null,
+        amountCents: item?.amountCents ?? 0,
+      })),
+      ...data.pendingEntries.map((e) => ({
+        categoryId: e.categoryId,
+        amountCents: e.amountCents,
+      })),
+    ],
+    categoryName,
+    categoryColor,
   );
-  data.pendingEntries.forEach((e) => addPlanned(e.categoryId, e.amountCents));
-
-  const realizedByCategory = new Map<string, { name: string; value: number; color: string }>();
-  data.paidExpenses.forEach((e) => {
-    const name = categoryName(e.categoryId);
-    const current = realizedByCategory.get(name) ?? {
-      name,
-      value: 0,
-      color: categoryColor(e.categoryId),
-    };
-    current.value += e.amountCents;
-    realizedByCategory.set(name, current);
-  });
+  const realizedByCategory = totalsByCategory(
+    data.paidExpenses.map((e) => ({
+      categoryId: e.categoryId,
+      amountCents: e.amountCents,
+    })),
+    categoryName,
+    categoryColor,
+  );
 
   const specialDebts = await Promise.all(
     data.allCommitments
@@ -218,16 +122,7 @@ export async function getDashboard(month: string) {
       };
     });
 
-  return {
-    month,
-    isCurrent,
-    readOnly: !isCurrent,
-    balanceCents,
-    pendingCents: data.pendingCents,
-    estimatedClosingCents: balanceCents - data.pendingCents,
-    goal,
-    dayOffs: monthOffs.map((o) => o.date),
-    upcoming: [
+  const upcoming = [
       ...data.plannedFromCommitments.map((item) => ({
         id: item?.id,
         description: item?.description,
@@ -244,7 +139,50 @@ export async function getDashboard(month: string) {
         category: categoryName(e.categoryId),
         entryId: e.id,
       })),
-    ].sort((a, b) => (a.dueDay ?? 99) - (b.dueDay ?? 99)),
+    ].sort((a, b) => (a.dueDay ?? 99) - (b.dueDay ?? 99));
+  const incomeCents = data.income.reduce((sum, e) => sum + e.amountCents, 0);
+  const paidExpensesCents = data.paidExpenses.reduce(
+    (sum, e) => sum + e.amountCents,
+    0,
+  );
+  const balanceChart = [
+    { name: "Entradas", value: incomeCents, color: "#7EE8A2" },
+    { name: "Saídas", value: paidExpensesCents, color: "#FF3B47" },
+  ];
+  // Invariantes de fechamento: divergência é sinalizada, nunca silenciosa.
+  const integrity = checkClosingInvariants({
+    balanceCents,
+    incomeCents,
+    paidExpensesCents,
+    pendingCents: data.pendingCents,
+    estimatedClosingCents: balanceCents - data.pendingCents,
+    upcomingCents: upcoming.reduce((sum, item) => sum + (item.amountCents ?? 0), 0),
+    plannedByCategoryCents: plannedByCategory.reduce(
+      (sum, slice) => sum + slice.value,
+      0,
+    ),
+    realizedByCategoryCents: realizedByCategory.reduce(
+      (sum, slice) => sum + slice.value,
+      0,
+    ),
+    balanceChartCents: balanceChart.reduce((sum, slice) => sum + slice.value, 0),
+  });
+  if (!integrity.ok) {
+    console.warn(
+      `[integridade] ${month}: ${integrity.issues.join(" ")}`,
+    );
+  }
+
+  return {
+    month,
+    isCurrent,
+    readOnly: !isCurrent,
+    balanceCents,
+    pendingCents: data.pendingCents,
+    estimatedClosingCents: balanceCents - data.pendingCents,
+    goal,
+    dayOffs: monthOffs.map((o) => o.date),
+    upcoming,
     expenses: data.monthEntries
       .filter((e) => e.kind === "expense")
       .map((e) => ({
@@ -255,22 +193,12 @@ export async function getDashboard(month: string) {
         category: categoryName(e.categoryId),
         dueDay: e.dueDay,
       })),
-    balanceChart: [
-      {
-        name: "Entradas",
-        value: data.income.reduce((sum, e) => sum + e.amountCents, 0),
-        color: "#7EE8A2",
-      },
-      {
-        name: "Saídas",
-        value: data.paidExpenses.reduce((sum, e) => sum + e.amountCents, 0),
-        color: "#FF3B47",
-      },
-    ],
-    plannedByCategory: [...plannedByCategory.values()],
-    realizedByCategory: [...realizedByCategory.values()],
+    balanceChart,
+    plannedByCategory,
+    realizedByCategory,
     installmentPlans,
     specialDebts,
+    integrity,
     categories: data.allCategories,
     subcategories: data.allSubcategories,
   };
