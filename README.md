@@ -116,7 +116,6 @@ flowchart LR
 
 ```text
 .
-├── .github/workflows/   # CI: typecheck, testes e build
 ├── docs/assets/         # Banner e imagens da documentação
 ├── migrations/          # Migrations SQL do SQLite
 ├── scripts/             # Migration e seed de demonstração
@@ -231,7 +230,7 @@ Este roadmap descreve a maturação do **repositório público**, não a lista d
 - [x] Adicionar testes para meta diária e projeção entre meses
 - [x] Criar dados de demonstração sem informações pessoais
 - [x] Adaptar a aplicação para execução local a partir de um clone limpo
-- [x] Adicionar CI para typecheck, testes e build
+- [ ] Adicionar CI para typecheck, testes e build
 - [ ] Registrar decisões relevantes em `docs/decisions`
 
 ## Contribuições e forks

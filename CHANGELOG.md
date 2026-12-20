@@ -20,7 +20,7 @@ Primeira versão pública do Painel Financeiro, a partir do estado amadurecido d
 - Parceladas com parcela atual, total, pago e restante; pagamento especial para dívida sem valor fixo.
 - Regras de integridade: pagamento com débito único idempotente, transferência entre contas próprias fora das despesas e reconciliação de movimentações externas sem dupla contagem.
 - Migration inicial limpa com categorias genéricas e seed de demonstração claramente fictício e opcional.
-- Testes automatizados das regras críticas e CI no GitHub Actions (typecheck, testes e build).
+- Testes automatizados das regras críticas (typecheck, testes e build verificados localmente).
 - README técnico com banner, badges, arquitetura e regras de negócio; `CONTRIBUTING.md` com Conventional Commits; licença Apache 2.0.
 
 ### Observações
