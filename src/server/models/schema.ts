@@ -45,6 +45,14 @@ export const entries = sqliteTable("entries", {
     .default("pending"),
   /** Chave idempotente do pagamento: garante débito único. */
   paymentKey: text("payment_key").unique(),
+  /** Data do lançamento, YYYY-MM-DD, quando registrada. */
+  occurredOn: text("occurred_on"),
+  /** Origem declarada da entrada, para evidência de reconciliação. */
+  origin: text("origin"),
+  /** Reserva separada associada à entrada. Fora de saldo e totais. */
+  reserveCents: integer("reserve_cents").notNull().default(0),
+  /** Movimentação externa já vinculada: impede reuso na reconciliação. */
+  reconciliationExternalId: text("reconciliation_external_id").unique(),
   createdAt: text("created_at").notNull().default("(datetime('now'))"),
 });
 
@@ -52,10 +60,15 @@ export const dayOffs = sqliteTable("day_offs", {
   date: text("date").primaryKey(), // YYYY-MM-DD
 });
 
-/** Saldo informado pelo usuário: âncora de reconciliação, não lançamento. */
+/**
+ * Saldo informado pelo usuário: âncora datada de reconciliação, não
+ * lançamento. A vigente de um mês é a âncora mais recente dele.
+ */
 export const balanceAnchors = sqliteTable("balance_anchors", {
-  month: text("month").primaryKey(), // YYYY-MM
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  month: text("month").notNull(), // YYYY-MM
   balanceCents: integer("balance_cents").notNull(),
+  anchoredOn: text("anchored_on").notNull(), // YYYY-MM-DD
 });
 
 /** Movimentações externas aguardando confirmação de categoria. */
@@ -68,4 +81,12 @@ export const reconciliationItems = sqliteTable("reconciliation_items", {
   status: text("status", { enum: ["pending", "matched", "ignored"] })
     .notNull()
     .default("pending"),
+  occurredOn: text("occurred_on"),
+  origin: text("origin"),
+  /** IDs dos lançamentos disponíveis vinculados, JSON, quando matched. */
+  matchedEntryIds: text("matched_entry_ids"),
+  /** Reserva reconhecida no bruto. Fora de saldo e totais. */
+  reserveCents: integer("reserve_cents").notNull().default(0),
+  /** Motivo de ficar pendente, quando aplicável. */
+  reason: text("reason"),
 });
