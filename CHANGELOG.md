@@ -6,6 +6,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e es
 
 ## [Não publicado]
 
+### Alterado
+
+- Arquitetura reorganizada sem mudança de comportamento: back-end em MVC (models, controllers, services, routes, validation e views JSON) e front-end em MVVM (models, viewmodels, views e componentes um por arquivo), substituindo os arquivos únicos de servidor e interface.
+
 ## [0.1.0] - 2026-12-20
 
 Primeira versão pública do Painel Financeiro, a partir do estado amadurecido da versão pessoal em uso. Projeto pessoal aberto para acompanhamento, sem nenhum dado financeiro pessoal.
@@ -20,7 +24,7 @@ Primeira versão pública do Painel Financeiro, a partir do estado amadurecido d
 - Parceladas com parcela atual, total, pago e restante; pagamento especial para dívida sem valor fixo.
 - Regras de integridade: pagamento com débito único idempotente, transferência entre contas próprias fora das despesas e reconciliação de movimentações externas sem dupla contagem.
 - Migration inicial limpa com categorias genéricas e seed de demonstração claramente fictício e opcional.
-- Testes automatizados das regras críticas (typecheck, testes e build verificados localmente).
+- Testes automatizados das regras críticas e CI no GitHub Actions (typecheck, testes e build).
 - README técnico com banner, badges, arquitetura e regras de negócio; `CONTRIBUTING.md` com Conventional Commits; licença Apache 2.0.
 
 ### Observações

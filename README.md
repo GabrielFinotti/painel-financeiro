@@ -114,16 +114,30 @@ flowchart LR
 
 ## Estrutura do projeto
 
+O back-end segue **MVC**: models concentram dados e regras puras, controllers são handlers HTTP finos e a view é a resposta JSON da API. O front-end segue **MVVM**: models são os tipos do domínio, a viewmodel (hook) concentra estado, chamadas à API e lógica de apresentação, e a view só compõe componentes.
+
 ```text
 .
+├── .github/workflows/   # CI: typecheck, testes e build
 ├── docs/assets/         # Banner e imagens da documentação
 ├── migrations/          # Migrations SQL do SQLite
 ├── scripts/             # Migration e seed de demonstração
 ├── src/
-│   ├── client/          # Interface React
-│   ├── domain/          # Regras financeiras puras e testáveis
-│   ├── server/          # API HTTP local
-│   └── db/              # Schema Drizzle e conexão SQLite
+│   ├── client/          # Front-end React em MVVM
+│   │   ├── models/      # Tipos e entidades do domínio no cliente
+│   │   ├── viewmodels/  # Estado, chamadas à API e lógica de apresentação
+│   │   ├── views/       # Telas que compõem os componentes
+│   │   ├── components/  # Componentes reutilizáveis, um por arquivo
+│   │   ├── api/         # Cliente HTTP da API
+│   │   └── utils/       # Formatação, datas e paginação
+│   └── server/          # Back-end Bun em MVC
+│       ├── models/      # Schema, conexão SQLite, regras puras e repositório
+│       ├── controllers/ # Handlers HTTP finos, um por recurso
+│       ├── services/    # Montagem da visão mensal e regras do painel
+│       ├── routes/      # Registro de rotas e arquivos estáticos
+│       ├── validation/  # Schemas Zod de entrada da API
+│       ├── views/       # Respostas JSON (a "view" do back-end)
+│       └── utils/       # Utilitários do servidor
 ├── tests/               # Testes das regras críticas
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -230,7 +244,7 @@ Este roadmap descreve a maturação do **repositório público**, não a lista d
 - [x] Adicionar testes para meta diária e projeção entre meses
 - [x] Criar dados de demonstração sem informações pessoais
 - [x] Adaptar a aplicação para execução local a partir de um clone limpo
-- [ ] Adicionar CI para typecheck, testes e build
+- [x] Adicionar CI para typecheck, testes e build
 - [ ] Registrar decisões relevantes em `docs/decisions`
 
 ## Contribuições e forks
