@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+  <title id="title">Painel Financeiro</title>
+  <desc id="desc">Banner do projeto Painel Financeiro, com meta diária, saldo e vencimentos.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050505"/>
+      <stop offset="1" stop-color="#160507"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff3b47"/>
+      <stop offset="1" stop-color="#ff7a59"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect x="0" y="354" width="1280" height="6" fill="url(#accent)"/>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <text x="72" y="104" fill="#ff3b47" font-size="22" font-weight="700" letter-spacing="4">PERSONAL FINANCE DASHBOARD</text>
+    <text x="68" y="184" fill="#ffffff" font-size="76" font-weight="800">Painel Financeiro</text>
+    <text x="72" y="238" fill="#c9c9c9" font-size="28">Renda variável, contas do mês e uma meta diária viva.</text>
+    <text x="72" y="292" fill="#8f8f8f" font-size="21">React · TypeScript · Tailwind CSS · SQLite · Drizzle ORM</text>
+  </g>
+  <g transform="translate(930 58)">
+    <rect width="278" height="244" rx="24" fill="#0d0d0d" stroke="#2a2a2a"/>
+    <text x="28" y="48" fill="#9a9a9a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2">META DO DIA</text>
+    <text x="28" y="112" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="52" font-weight="800">R$ --</text>
+    <rect x="28" y="140" width="222" height="10" rx="5" fill="#262626"/>
+    <rect x="28" y="140" width="148" height="10" rx="5" fill="url(#accent)"/>
+    <text x="28" y="190" fill="#c9c9c9" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18">Saldo · vencidas · próximos</text>
+    <text x="28" y="220" fill="#777777" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16">Recalcula a cada lançamento</text>
+  </g>
+</svg>
