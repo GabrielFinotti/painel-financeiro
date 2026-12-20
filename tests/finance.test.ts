@@ -6,7 +6,7 @@ import {
   reconcile,
   shouldApplyPayment,
   specialDebtRemaining,
-} from "../src/domain/finance";
+} from "../src/server/models/finance";
 
 describe("meta por dia do mês", () => {
   test("divide o que falta pelos dias restantes", () => {
