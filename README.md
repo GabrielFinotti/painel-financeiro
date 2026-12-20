@@ -56,7 +56,7 @@ O objetivo não é prever o futuro. É responder, todos os dias, a uma pergunta 
 | Balanço | Entradas e saídas em gráfico de pizza |
 | Parceladas | Parcela atual, total, valor pago e valor restante |
 | Pagamentos especiais | Dívidas sem valor mensal fixo, com total, abatido e restante |
-| Reconciliação | Movimentações divergentes ficam fora dos totais até confirmação |
+| Reconciliação | Entrada bruta reconhecida só com evidência forte; divergente fica fora dos totais até confirmação |
 
 ## Regras de negócio
 
@@ -66,6 +66,9 @@ As regras abaixo fazem parte do desenho do projeto e explicam várias decisões 
 - Transferência entre contas próprias não é despesa.
 - Categorias e subcategorias existem apenas para despesas. Entradas não recebem categoria.
 - Movimentação sem categoria clara não entra no saldo nem nos totais até ser confirmada.
+- Entrada bruta importada só é reconhecida automaticamente quando fecha ao centavo com valor disponível já lançado (inclusive em partes) mais a reserva separada registrada, com datas próximas, mesma origem quando declarada, sem reuso de lançamento já vinculado e sem ambiguidade. Reconhecida, ela fica fora de saldo, entradas, balanço e meta; a reserva fica fora de tudo. Sem essa evidência, vira pendência segurada fora dos totais.
+- Âncora de saldo é datada: âncora futura ou anterior à vigente é recusada, e movimentação até a data da âncora é tratada como já refletida no saldo informado.
+- As invariantes de fechamento (saldo, entradas, saídas e pendências consistentes entre si e com as seções) são conferidas a cada visão mensal; divergência é sinalizada na tela em vez de publicar número errado em silêncio.
 - O saldo informado pelo usuário prevalece sobre valores derivados; divergências são reconciliadas antes de novos lançamentos.
 - Meses futuros são projeções somente leitura. Pagamentos só são marcados no mês atual.
 - O fechamento estimado de um mês é a abertura do mês seguinte, inclusive quando negativo.
@@ -145,6 +148,8 @@ O back-end segue **MVC**: models concentram dados e regras puras, controllers s�
 └── README.md
 ```
 
+> Limite atual da versão standalone: não há integração externa de importação bancária. A reconciliação endurecida vive como regra pura testada mais integração mínima de API (`POST /api/reconciliation`, entradas com `occurredOn`/`origin`/`reserveCents` e âncora com `anchoredOn`); quem importa movimentações é um processo externo do usuário.
+>
 > A versão publicada aqui é standalone e roda fora do ambiente pessoal do autor. A versão de uso diário continua evoluindo primeiro no ambiente pessoal e só é publicada quando amadurece.
 
 ## Desenvolvimento
