@@ -36,6 +36,7 @@ await db.insert(commitments).values([
     amountCents: 120_000,
     startMonth: month,
     dueDay: 10,
+    essential: true,
     categoryId: byName("Moradia"),
   },
   {
@@ -44,6 +45,7 @@ await db.insert(commitments).values([
     amountCents: 10_000,
     startMonth: month,
     dueDay: 20,
+    essential: true,
     categoryId: byName("Assinaturas"),
   },
   {

@@ -13,6 +13,7 @@ import { InstallmentPlansCard } from "../components/InstallmentPlansCard";
 import { LatestExpensesCard } from "../components/LatestExpensesCard";
 import { MonthSelector } from "../components/MonthSelector";
 import { NewEntryForm } from "../components/NewEntryForm";
+import { PaymentPriorityCard } from "../components/PaymentPriorityCard";
 import { SpecialDebtsCard } from "../components/SpecialDebtsCard";
 import { UpcomingCard } from "../components/UpcomingCard";
 import type { DashboardViewModel } from "../viewmodels/useDashboardViewModel";
@@ -43,6 +44,8 @@ export function DashboardView({ vm }: { vm: DashboardViewModel }) {
         daysInMonth={vm.daysInMonth}
         onToggleDayOff={vm.toggleDayOff}
       />
+
+      <PaymentPriorityCard data={data} />
 
       <Card title="Balanço do mês">
         <DonutChart data={data.balanceChart} />
