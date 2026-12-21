@@ -36,6 +36,30 @@ export interface UpcomingItem {
   totalInstallments?: number;
 }
 
+export interface PaymentPriorityItem {
+  key: string;
+  description: string;
+  amountCents: number;
+  dueDay: number | null;
+  originMonth: string;
+  overdue: boolean;
+  essential: boolean;
+  rank: number;
+  tierLabel: "Vencida" | "Essencial" | "Demais";
+  reason: string;
+  cumulativeCents: number;
+  coveredByBalance: boolean;
+  shortfallToCoverCents: number;
+}
+
+export interface PaymentPriority {
+  balanceCents: number;
+  items: PaymentPriorityItem[];
+  coveredCount: number;
+  coveredTotalCents: number;
+  shortfallTotalCents: number;
+}
+
 export interface Expense {
   id: number;
   description: string;
@@ -85,6 +109,7 @@ export interface Dashboard {
   };
   estimatedClosingCents: number;
   goal: DailyGoal;
+  paymentPriority: PaymentPriority;
   dayOffs: string[];
   upcoming: UpcomingItem[];
   expenses: Expense[];
