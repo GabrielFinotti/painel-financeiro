@@ -6,9 +6,18 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e es
 
 ## [Não publicado]
 
+### Adicionado
+
+- Reconciliação endurecida: entrada bruta só é reconhecida com evidência forte (disponível já lançado, inclusive em partes, mais reserva separada registrada, fechando ao centavo, datas próximas, mesma origem quando declarada, sem reuso e sem ambiguidade), ficando fora de saldo, entradas, balanço e meta; sem evidência, vira pendência segurada fora dos totais, com motivo registrado. Identificador externo repetido com dados divergentes é sinalizado como conflito, não ignorado em silêncio.
+- Âncoras de saldo datadas e históricas, com recusa de âncora futura ou anterior à vigente; movimentação até a data da âncora é tratada como já refletida no saldo informado.
+- Invariantes de fechamento conferidas na visão mensal (saldo, entradas, saídas e pendências consistentes com as seções), com divergência sinalizada na tela e na API (`integrity`) sem bloquear o uso quando consistente.
+- Testes de regressão da reconciliação, âncoras e invariantes com casos fictícios de valores redondos.
+- Migration aditiva `0002_reconciliation_hardening.sql` (data/origem/reserva/vínculo nos lançamentos, evidência nos itens externos e âncoras datadas).
+
 ### Alterado
 
 - Arquitetura reorganizada sem mudança de comportamento: back-end em MVC (models, controllers, services, routes, validation e views JSON) e front-end em MVVM (models, viewmodels, views e componentes um por arquivo), substituindo os arquivos únicos de servidor e interface.
+- `dashboardService` quebrado em módulos por responsabilidade (ocorrência de compromissos e agregação por categoria) e regras de reconciliação em módulo puro próprio, sem mudança de comportamento, visual ou ordem das seções.
 
 ## [0.1.0] - 2026-12-20
 

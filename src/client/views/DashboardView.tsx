@@ -8,6 +8,7 @@ import { Card } from "../components/Card";
 import { CategoryCharts } from "../components/CategoryCharts";
 import { DailyGoalCard } from "../components/DailyGoalCard";
 import { DonutChart } from "../components/DonutChart";
+import { IntegrityNotice } from "../components/IntegrityNotice";
 import { InstallmentPlansCard } from "../components/InstallmentPlansCard";
 import { LatestExpensesCard } from "../components/LatestExpensesCard";
 import { MonthSelector } from "../components/MonthSelector";
@@ -31,6 +32,8 @@ export function DashboardView({ vm }: { vm: DashboardViewModel }) {
         onNext={vm.nextMonth}
         onCurrent={vm.goToCurrentMonth}
       />
+
+      <IntegrityNotice integrity={data.integrity} />
 
       <BalanceCard data={data} />
 

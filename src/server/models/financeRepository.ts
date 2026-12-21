@@ -2,7 +2,7 @@
  * Model (MVC): acesso a dados sobre o Drizzle ORM.
  * Nenhuma regra de negócio ou HTTP aqui, só consultas e escritas.
  */
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "./database";
 import {
   balanceAnchors,
@@ -44,11 +44,15 @@ export function listDayOffs() {
   return db.select().from(dayOffs);
 }
 
-export function listBalanceAnchorsByMonth(month: string) {
-  return db
+/** Âncora vigente do mês: a mais recente registrada para ele. */
+export async function findCurrentBalanceAnchor(month: string) {
+  const rows = await db
     .select()
     .from(balanceAnchors)
-    .where(eq(balanceAnchors.month, month));
+    .where(eq(balanceAnchors.month, month))
+    .orderBy(desc(balanceAnchors.anchoredOn), desc(balanceAnchors.id))
+    .limit(1);
+  return rows[0] ?? null;
 }
 
 export function listPaidEntriesByCommitment(commitmentId: number) {
@@ -85,20 +89,51 @@ export function insertDayOff(date: string) {
   return db.insert(dayOffs).values({ date });
 }
 
-export function upsertBalanceAnchor(month: string, balanceCents: number) {
+export function insertBalanceAnchor(
+  month: string,
+  balanceCents: number,
+  anchoredOn: string,
+) {
   return db
     .insert(balanceAnchors)
-    .values({ month, balanceCents })
-    .onConflictDoUpdate({
-      target: balanceAnchors.month,
-      set: { balanceCents },
-    });
+    .values({ month, balanceCents, anchoredOn })
+    .returning();
 }
 
-export function listKnownExternalIds() {
+/** Entradas disponíveis pagas ainda sem vínculo externo (candidatas). */
+export function listUnlinkedIncomeEntries() {
   return db
-    .select({ externalId: reconciliationItems.externalId })
-    .from(reconciliationItems);
+    .select()
+    .from(entries)
+    .where(
+      and(
+        eq(entries.kind, "income"),
+        eq(entries.status, "paid"),
+        isNull(entries.reconciliationExternalId),
+      ),
+    )
+    .orderBy(asc(entries.id));
+}
+
+/** Vincula lançamentos disponíveis a uma movimentação externa (anti-reuso). */
+export function linkEntriesToExternalMovement(
+  entryIds: number[],
+  externalId: string,
+) {
+  return db
+    .update(entries)
+    .set({ reconciliationExternalId: externalId })
+    .where(
+      and(
+        inArray(entries.id, entryIds),
+        isNull(entries.reconciliationExternalId),
+      ),
+    )
+    .returning({ id: entries.id });
+}
+
+export function listReconciliationItems() {
+  return db.select().from(reconciliationItems);
 }
 
 export function insertReconciliationItems(items: NewReconciliationItem[]) {

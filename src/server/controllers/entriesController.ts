@@ -8,6 +8,12 @@ export async function createEntry(request: Request): Promise<Response> {
   if (input.kind === "income" && input.categoryId) {
     return json({ error: "Entradas não recebem categoria." }, 400);
   }
+  if (input.kind === "expense" && input.reserveCents > 0) {
+    return json(
+      { error: "Reserva separada só existe em entrada." },
+      400,
+    );
+  }
   const inserted = await insertEntry(input);
   return json(
     inserted[0] ?? { duplicate: true, message: "Pagamento já aplicado." },

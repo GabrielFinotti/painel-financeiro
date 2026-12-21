@@ -74,6 +74,7 @@ export interface Dashboard {
   balanceChart: ChartSlice[];
   plannedByCategory: ChartSlice[];
   realizedByCategory: ChartSlice[];
+  integrity?: { ok: boolean; issues: string[] };
   installmentPlans: InstallmentPlan[];
   specialDebts: SpecialDebt[];
   categories: Category[];
