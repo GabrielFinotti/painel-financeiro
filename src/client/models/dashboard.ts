@@ -25,6 +25,15 @@ export interface UpcomingItem {
   category: string;
   commitmentId?: number;
   entryId?: number;
+  /** Mês em que a ocorrência venceu (YYYY-MM). */
+  originMonth: string;
+  /** Carregada de um mês anterior pela virada de mês. */
+  carried: boolean;
+  overdue: boolean;
+  /** Na prévia futura, já descontada no saldo que vem do mês anterior. */
+  alreadyDiscounted: boolean;
+  installmentNumber?: number;
+  totalInstallments?: number;
 }
 
 export interface Expense {
@@ -66,6 +75,14 @@ export interface Dashboard {
   readOnly: boolean;
   balanceCents: number;
   pendingCents: number;
+  ownPendingCents: number;
+  carriedPendingCents: number;
+  carriedAlreadyDiscounted: boolean;
+  carriedOverdue: {
+    count: number;
+    totalCents: number;
+    items: UpcomingItem[];
+  };
   estimatedClosingCents: number;
   goal: DailyGoal;
   dayOffs: string[];

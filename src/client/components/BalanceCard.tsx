@@ -13,6 +13,13 @@ export function BalanceCard({ data }: { data: Dashboard }) {
           {money(data.estimatedClosingCents)}
         </span>
       </p>
+      {data.carriedOverdue.count > 0 && (
+        <p className="mt-1 text-xs text-neutral-500">
+          {data.carriedAlreadyDiscounted
+            ? `Vai atravessar para este mês: ${money(data.carriedOverdue.totalCents)} em ${data.carriedOverdue.count} conta(s), já descontado no saldo que vem.`
+            : `Carregado de meses anteriores: ${money(data.carriedOverdue.totalCents)} em ${data.carriedOverdue.count} conta(s) atrasada(s).`}
+        </p>
+      )}
       {data.readOnly && (
         <p className="mt-1 text-xs text-neutral-500">
           Mês somente leitura: projeção ou histórico.
