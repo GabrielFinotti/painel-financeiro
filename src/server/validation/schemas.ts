@@ -20,6 +20,10 @@ export const entryInputSchema = z.object({
   paymentKey: z.string().min(1).optional(),
   occurredOn: dateSchema.optional(),
   origin: z.string().min(1).optional(),
+  /** Mês da ocorrência quitada, quando o pagamento é de conta atrasada. */
+  originMonth: monthSchema.optional(),
+  /** Lançamento pendente avulso quitado por este pagamento. */
+  originEntryId: z.number().int().positive().optional(),
   /** Reserva separada da entrada. Só para entradas; fora de saldo/totais. */
   reserveCents: z.number().int().nonnegative().default(0),
 });

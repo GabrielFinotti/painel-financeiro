@@ -11,11 +11,9 @@ import {
   remainingDaysInMonth,
   specialDebtRemaining,
 } from "../models/finance";
+import { effectivePendingCents } from "../models/monthRollover";
 import { checkClosingInvariants } from "../models/reconciliation";
-import {
-  listPaidEntriesByCommitment,
-  type Entry,
-} from "../models/financeRepository";
+import { listPaidEntriesByCommitment } from "../models/financeRepository";
 import { currentMonth } from "../utils/month";
 import { totalsByCategory } from "./categoryTotals";
 import { monthData } from "./monthData";
@@ -26,9 +24,34 @@ export async function getDashboard(month: string) {
   const data = await monthData(month);
   const isCurrent = month === thisMonth;
 
-  // Saldo: âncora informada do mês, ou fechamento encadeado do mês anterior.
+  // Saldo: âncora informada do mês, ou fechamento encadeado a partir do
+  // mês atual. Na prévia futura, as carregadas já foram descontadas no
+  // fechamento anterior e não contam de novo no pendente efetivo.
+  const carriedAlreadyDiscounted = !data.anchor && month > thisMonth;
+  const pendingCents = effectivePendingCents({
+    ownPendingCents: data.ownPendingCents,
+    carriedPendingCents: data.carriedPendingCents,
+    carriedAlreadyDiscounted,
+  });
   let balanceCents = data.anchor?.balanceCents ?? 0;
-  if (!data.anchor && month !== thisMonth) {
+  if (!data.anchor && month > thisMonth) {
+    const chain: { month: string; pendingCents: number }[] = [];
+    for (let m = thisMonth; m < month; m = addMonths(m, 1)) {
+      const monthInfo = await monthData(m);
+      // O mês atual desconta próprias + carregadas; os seguintes, só as
+      // próprias, porque as carregadas já saíram no fechamento anterior.
+      chain.push({
+        month: m,
+        pendingCents:
+          m === thisMonth
+            ? monthInfo.pendingCents
+            : monthInfo.ownPendingCents,
+      });
+    }
+    const currentAnchor =
+      (await monthData(thisMonth)).anchor?.balanceCents ?? 0;
+    balanceCents = chainMonths(currentAnchor, chain).at(-1)?.closingCents ?? 0;
+  } else if (!data.anchor && month < thisMonth) {
     const previous = await monthData(addMonths(month, -1));
     const previousAnchor = previous.anchor?.balanceCents ?? 0;
     balanceCents = chainMonths(previousAnchor, [
@@ -47,7 +70,7 @@ export async function getDashboard(month: string) {
     : monthOffs.length;
 
   const goal = dailyGoal({
-    pendingCents: data.pendingCents,
+    pendingCents,
     balanceCents,
     remainingDays: remaining,
     dayOffs: futureOffs,
@@ -58,17 +81,14 @@ export async function getDashboard(month: string) {
   const categoryColor = (id: number | null) =>
     data.allCategories.find((c) => c.id === id)?.color ?? "#9A9A9A";
 
+  const effectiveOccurrences = carriedAlreadyDiscounted
+    ? data.ownOccurrences
+    : data.pendingOccurrences;
   const plannedByCategory = totalsByCategory(
-    [
-      ...data.plannedFromCommitments.map((item) => ({
-        categoryId: item?.categoryId ?? null,
-        amountCents: item?.amountCents ?? 0,
-      })),
-      ...data.pendingEntries.map((e) => ({
-        categoryId: e.categoryId,
-        amountCents: e.amountCents,
-      })),
-    ],
+    effectiveOccurrences.map((item) => ({
+      categoryId: item.categoryId,
+      amountCents: item.amountCents,
+    })),
     categoryName,
     categoryColor,
   );
@@ -122,24 +142,24 @@ export async function getDashboard(month: string) {
       };
     });
 
-  const upcoming = [
-      ...data.plannedFromCommitments.map((item) => ({
-        id: item?.id,
-        description: item?.description,
-        amountCents: item?.amountCents,
-        dueDay: item?.dueDay,
-        category: categoryName(item?.categoryId ?? null),
-        commitmentId: item?.commitmentId,
-      })),
-      ...data.pendingEntries.map((e: Entry) => ({
-        id: `entry-${e.id}`,
-        description: e.description,
-        amountCents: e.amountCents,
-        dueDay: e.dueDay,
-        category: categoryName(e.categoryId),
-        entryId: e.id,
-      })),
-    ].sort((a, b) => (a.dueDay ?? 99) - (b.dueDay ?? 99));
+  const today = now.getUTCDate();
+  const upcoming = data.pendingOccurrences.map((item) => ({
+    id: item.key,
+    description: item.description,
+    amountCents: item.amountCents,
+    dueDay: item.dueDay,
+    category: categoryName(item.categoryId),
+    commitmentId: item.commitmentId,
+    entryId: item.entryId,
+    originMonth: item.originMonth,
+    carried: item.originMonth < month,
+    overdue:
+      item.originMonth < month ||
+      (isCurrent && item.dueDay !== null && item.dueDay < today),
+    alreadyDiscounted: carriedAlreadyDiscounted && item.originMonth < month,
+    installmentNumber: item.installmentNumber,
+    totalInstallments: item.totalInstallments,
+  }));
   const incomeCents = data.income.reduce((sum, e) => sum + e.amountCents, 0);
   const paidExpensesCents = data.paidExpenses.reduce(
     (sum, e) => sum + e.amountCents,
@@ -154,9 +174,11 @@ export async function getDashboard(month: string) {
     balanceCents,
     incomeCents,
     paidExpensesCents,
-    pendingCents: data.pendingCents,
-    estimatedClosingCents: balanceCents - data.pendingCents,
-    upcomingCents: upcoming.reduce((sum, item) => sum + (item.amountCents ?? 0), 0),
+    pendingCents,
+    estimatedClosingCents: balanceCents - pendingCents,
+    upcomingCents: upcoming
+      .filter((item) => !item.alreadyDiscounted)
+      .reduce((sum, item) => sum + item.amountCents, 0),
     plannedByCategoryCents: plannedByCategory.reduce(
       (sum, slice) => sum + slice.value,
       0,
@@ -178,8 +200,16 @@ export async function getDashboard(month: string) {
     isCurrent,
     readOnly: !isCurrent,
     balanceCents,
-    pendingCents: data.pendingCents,
-    estimatedClosingCents: balanceCents - data.pendingCents,
+    pendingCents,
+    ownPendingCents: data.ownPendingCents,
+    carriedPendingCents: data.carriedPendingCents,
+    carriedAlreadyDiscounted,
+    carriedOverdue: {
+      count: data.carried.count,
+      totalCents: data.carried.totalCents,
+      items: upcoming.filter((item) => item.carried),
+    },
+    estimatedClosingCents: balanceCents - pendingCents,
     goal,
     dayOffs: monthOffs.map((o) => o.date),
     upcoming,
