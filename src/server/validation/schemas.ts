@@ -36,6 +36,7 @@ export const commitmentInputSchema = z.object({
   startMonth: monthSchema,
   dueDay: z.number().int().min(1).max(31).default(1),
   categoryId: z.number().int().optional(),
+  essential: z.boolean().default(false),
 });
 
 export const dayOffInputSchema = z.object({

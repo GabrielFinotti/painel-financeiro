@@ -12,6 +12,7 @@ import {
   specialDebtRemaining,
 } from "../models/finance";
 import { effectivePendingCents } from "../models/monthRollover";
+import { paymentPriority } from "../models/paymentPriority";
 import { checkClosingInvariants } from "../models/reconciliation";
 import { listPaidEntriesByCommitment } from "../models/financeRepository";
 import { currentMonth } from "../utils/month";
@@ -160,6 +161,21 @@ export async function getDashboard(month: string) {
     installmentNumber: item.installmentNumber,
     totalInstallments: item.totalInstallments,
   }));
+  // Prioridade sobre as pendências efetivas (sem dupla contagem da prévia).
+  const priority = paymentPriority(
+    effectiveOccurrences.map((item) => ({
+      key: item.key,
+      description: item.description,
+      amountCents: item.amountCents,
+      dueDay: item.dueDay,
+      originMonth: item.originMonth,
+      overdue:
+        item.originMonth < month ||
+        (isCurrent && item.dueDay !== null && item.dueDay < today),
+      essential: item.essential ?? false,
+    })),
+    balanceCents,
+  );
   const incomeCents = data.income.reduce((sum, e) => sum + e.amountCents, 0);
   const paidExpensesCents = data.paidExpenses.reduce(
     (sum, e) => sum + e.amountCents,
@@ -211,6 +227,7 @@ export async function getDashboard(month: string) {
     },
     estimatedClosingCents: balanceCents - pendingCents,
     goal,
+    paymentPriority: priority,
     dayOffs: monthOffs.map((o) => o.date),
     upcoming,
     expenses: data.monthEntries

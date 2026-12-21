@@ -84,6 +84,7 @@ export async function monthData(month: string) {
         categoryId: commitment.categoryId,
         originMonth: origin,
         commitmentId: commitment.id,
+        essential: commitment.essential,
         installmentNumber: occurrence.installment?.number,
         totalInstallments: commitment.totalInstallments ?? undefined,
       });

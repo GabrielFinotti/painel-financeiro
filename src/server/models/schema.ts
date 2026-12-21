@@ -26,6 +26,8 @@ export const commitments = sqliteTable("commitments", {
   totalInstallments: integer("total_installments"),
   startMonth: text("start_month").notNull(), // YYYY-MM
   dueDay: integer("due_day").notNull().default(1),
+  /** Essencial para morar/trabalhar: sobe na prioridade de pagamento. */
+  essential: integer("essential", { mode: "boolean" }).notNull().default(false),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
 });
 

@@ -21,6 +21,8 @@ export interface PendingOccurrence {
   entryId?: number;
   installmentNumber?: number;
   totalInstallments?: number;
+  /** Essencial para morar, trabalhar ou manter proteção ativa. */
+  essential?: boolean;
 }
 
 /** Chave de uma ocorrência de compromisso em um mês de origem. */
