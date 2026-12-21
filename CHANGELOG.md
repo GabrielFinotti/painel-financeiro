@@ -8,6 +8,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e es
 
 ### Adicionado
 
+- Virada de mês segura: conta vencida e não paga atravessa para o mês seguinte como atrasada, ao lado da ocorrência nova daquele mês, entrando uma única vez em pendente, fechamento estimado e meta. A prévia do mês futuro mostra o que atravessa já descontado no saldo de abertura, sem dupla contagem, e pagar uma atrasada quita só aquela ocorrência (origem + mês de origem, migration aditiva `0003_month_rollover.sql`).
 - Reconciliação endurecida: entrada bruta só é reconhecida com evidência forte (disponível já lançado, inclusive em partes, mais reserva separada registrada, fechando ao centavo, datas próximas, mesma origem quando declarada, sem reuso e sem ambiguidade), ficando fora de saldo, entradas, balanço e meta; sem evidência, vira pendência segurada fora dos totais, com motivo registrado. Identificador externo repetido com dados divergentes é sinalizado como conflito, não ignorado em silêncio.
 - Âncoras de saldo datadas e históricas, com recusa de âncora futura ou anterior à vigente; movimentação até a data da âncora é tratada como já refletida no saldo informado.
 - Invariantes de fechamento conferidas na visão mensal (saldo, entradas, saídas e pendências consistentes com as seções), com divergência sinalizada na tela e na API (`integrity`) sem bloquear o uso quando consistente.
