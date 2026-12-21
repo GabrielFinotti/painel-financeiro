@@ -53,6 +53,10 @@ export const entries = sqliteTable("entries", {
   reserveCents: integer("reserve_cents").notNull().default(0),
   /** Movimentação externa já vinculada: impede reuso na reconciliação. */
   reconciliationExternalId: text("reconciliation_external_id").unique(),
+  /** Mês da ocorrência quitada (YYYY-MM), quando pago após a virada. */
+  originMonth: text("origin_month"),
+  /** Lançamento pendente avulso quitado por este pagamento, se houver. */
+  originEntryId: integer("origin_entry_id"),
   createdAt: text("created_at").notNull().default("(datetime('now'))"),
 });
 

@@ -61,7 +61,10 @@ export function useDashboardViewModel() {
         dueDay: item.dueDay ?? undefined,
         commitmentId: item.commitmentId,
         status: "paid",
-        paymentKey: `pay-${item.id}-${month}`,
+        // Pagamento por ocorrência: quitar a atrasada não marca a nova.
+        paymentKey: `pay-${item.id}`,
+        originMonth: item.originMonth,
+        originEntryId: item.entryId,
       }),
     onSuccess: invalidate,
   });

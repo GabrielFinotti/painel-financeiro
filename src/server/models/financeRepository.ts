@@ -24,6 +24,19 @@ export function listCommitments() {
   return db.select().from(commitments);
 }
 
+/** Todos os lançamentos: base para ocorrências carregadas entre meses. */
+export function listAllEntries() {
+  return db.select().from(entries).orderBy(asc(entries.id));
+}
+
+/** Todas as âncoras de saldo: a mais antiga marca o início do acompanhamento. */
+export function listBalanceAnchors() {
+  return db
+    .select()
+    .from(balanceAnchors)
+    .orderBy(asc(balanceAnchors.month), asc(balanceAnchors.anchoredOn));
+}
+
 export function listEntriesByMonth(month: string) {
   return db
     .select()

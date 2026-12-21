@@ -22,6 +22,14 @@ export function UpcomingCard({ data, onPay }: UpcomingCardProps) {
                 <p className="text-xs text-neutral-500">
                   {item.category}
                   {item.dueDay ? ` · vence dia ${item.dueDay}` : ""}
+                  {item.carried
+                    ? ` · atrasada de ${item.originMonth}`
+                    : item.overdue
+                      ? " · vencida"
+                      : ""}
+                  {item.alreadyDiscounted
+                    ? " · já descontada no saldo que vem"
+                    : ""}
                 </p>
               </div>
               <div className="flex items-center gap-3">

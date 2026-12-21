@@ -15,6 +15,8 @@ export interface NewEntryInput {
   commitmentId?: number;
   status: "pending" | "paid";
   paymentKey?: string;
+  originMonth?: string;
+  originEntryId?: number;
 }
 
 export async function fetchDashboard(month: string): Promise<Dashboard> {

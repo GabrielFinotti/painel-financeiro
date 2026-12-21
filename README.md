@@ -51,6 +51,7 @@ O objetivo não é prever o futuro. É responder, todos os dias, a uma pergunta 
 | Saldo e projeção | Saldo atual, saldo estimado e encadeamento do fechamento entre meses |
 | Seletor de mês | Navegação entre meses passados, atual e futuros, com recálculo completo das seções |
 | Vencidas e próximos vencimentos | Todas as contas vencidas e próximas agrupadas em uma única leitura |
+| Virada de mês segura | Conta vencida e não paga atravessa para o mês seguinte como atrasada, ao lado da ocorrência nova, sem dupla contagem |
 | Despesas | Últimos lançamentos e lista completa do mês com paginação |
 | Categorias | Gastos por categoria e subcategoria em gráficos Planejado e Realizado |
 | Balanço | Entradas e saídas em gráfico de pizza |
@@ -72,6 +73,7 @@ As regras abaixo fazem parte do desenho do projeto e explicam várias decisões 
 - O saldo informado pelo usuário prevalece sobre valores derivados; divergências são reconciliadas antes de novos lançamentos.
 - Meses futuros são projeções somente leitura. Pagamentos só são marcados no mês atual.
 - O fechamento estimado de um mês é a abertura do mês seguinte, inclusive quando negativo.
+- Na virada de mês, ocorrência vencida e não paga atravessa como atrasada ao lado da ocorrência nova, entrando uma única vez em pendente, estimado e meta. Na prévia de mês futuro ela aparece como já descontada no saldo que vem, sem contar duas vezes. Pagar uma atrasada quita só aquela ocorrência, identificada pela origem e pelo mês em que venceu.
 - A meta diária não separa valor bruto e líquido. A leitura é um único número por dia.
 
 ## Arquitetura
